@@ -1,0 +1,10 @@
+Sprint 14 Weekly Standup - Tuesday morning (notes by Sam)
+Attendees: Maya, Liam, Priya, Sam
+
+Quick catchup before release:
+- Checkout page is throwing 500 errors on Safari mobile when discount codes are applied. Maya said she will dig into the Stripe webhook logs and patch the validation bug today, super urgent because customers are dropping off at payment.
+- Liam mentioned the staging database is getting slow on search queries - he's going to add an index on orders.customer_email by Thursday.
+- Priya needs to update the onboarding email copy with the new pricing tiers before Friday EOD so marketing can review it.
+- Someone should also clean up the old feature flags in config.py, maybe low priority whenever there's spare time.
+- Sam to send out the release notes draft to the team by Wednesday afternoon.
+- Random note: coffee machine on 3rd floor is broken again, facilities already notified.

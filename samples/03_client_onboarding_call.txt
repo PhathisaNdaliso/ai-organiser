@@ -1,0 +1,10 @@
+Client Kickoff Call: Northwind Retail
+Date: Dec 16
+
+Main points discussed:
+Client wants single sign-on (SSO) working before their internal pilot starts on Jan 10.
+- Elena will send Northwind the SAML metadata setup guide by tomorrow.
+- Need to provision a dedicated sandbox tenant for their QA team - DevOps (Kieran) to spin that up by Monday.
+- Client asked if we can export weekly CSV reports directly to their SFTP server. We need to check if our current plan supports custom SFTP connectors (no owner assigned yet, medium priority).
+- Security questionnaire PDF from Northwind's legal team is still waiting on answers for section 4; Elena and Kieran need to complete and return it urgently by Dec 20 so legal sign-off isn't blocked.
+- Optional nice-to-have: put together a short 2-minute Loom walkthrough of the dashboard for their store managers.

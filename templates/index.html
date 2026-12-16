@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Organiser — Notes to Action Items</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --high-bg: #fef2f2;
+      --high-text: #b91c1c;
+      --high-border: #fecaca;
+      --med-bg: #fffbeb;
+      --med-text: #b45309;
+      --med-border: #fde68a;
+      --low-bg: #f0fdf4;
+      --low-text: #15803d;
+      --low-border: #bbf7d0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .stats-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.35fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .samples-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .samples-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .btn-sample {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-sample:hover {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+      color: var(--primary);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 230px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--surface-muted);
+      resize: vertical;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .char-count {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+
+    .alert-error {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+    }
+
+    .alert-summary {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .alert-summary strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    .filter-count {
+      margin-left: 4px;
+      opacity: 0.8;
+      font-size: 0.8rem;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .item-row.done {
+      background: var(--surface-muted);
+      opacity: 0.72;
+    }
+
+    .item-checkbox {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-task {
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 7px;
+      word-wrap: break-word;
+    }
+
+    .item-row.done .item-task {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .priority-High {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    .priority-Medium {
+      background: var(--med-bg);
+      color: var(--med-text);
+      border-color: var(--med-border);
+    }
+
+    .priority-Low {
+      background: var(--low-bg);
+      color: var(--low-text);
+      border-color: var(--low-border);
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .meta-tag.muted {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .btn-remove {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .btn-remove:hover {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    .notes-history {
+      margin-top: 20px;
+    }
+
+    .notes-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .note-card {
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-muted);
+    }
+
+    .note-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .note-card-summary {
+      font-size: 0.88rem;
+      margin: 0;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>AI Organiser</h1>
+        <p>Turn messy meeting notes and voice-note transcripts into structured action items.</p>
+      </div>
+      <div class="stats-strip" aria-live="polite">
+        <div class="stat-pill"><strong id="stat-total">0</strong>Total</div>
+        <div class="stat-pill"><strong id="stat-pending">0</strong>Pending</div>
+        <div class="stat-pill"><strong id="stat-done">0</strong>Done</div>
+        <div class="stat-pill"><strong id="stat-high">0</strong>High Priority</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Note Input & AI Summary -->
+      <section class="card">
+        <h2 class="card-title">Make Sense of Notes</h2>
+        <p class="card-subtitle">Paste raw notes or load a sample transcript below, then extract tasks with Gemini.</p>
+
+        <div class="samples-bar" id="samples-bar">
+          <span class="samples-label">Samples:</span>
+        </div>
+
+        <form id="process-form">
+          <textarea
+            id="notes-input"
+            placeholder="Paste messy meeting notes or a voice-note transcript here..."
+            aria-label="Meeting notes or voice-note transcript"
+          ></textarea>
+          <div class="form-actions">
+            <span class="char-count" id="char-count">0 chars</span>
+            <div class="btn-group">
+              <button type="button" class="btn-secondary" id="clear-btn">Clear</button>
+              <button type="submit" class="btn-primary" id="process-btn">
+                <span id="process-btn-text">Process Notes</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="error-box" class="alert alert-error" hidden></div>
+        <div id="summary-box" class="alert alert-summary" hidden>
+          <strong>Latest Summary</strong>
+          <div id="summary-text"></div>
+        </div>
+      </section>
+
+      <!-- Right: Unified Action Items Dashboard -->
+      <section class="card">
+        <h2 class="card-title">Action Items Dashboard</h2>
+        <p class="card-subtitle">All extracted tasks saved in SQLite across every processed note.</p>
+
+        <div class="filters" role="tablist" aria-label="Filter action items">
+          <button type="button" class="filter-btn active" data-filter="all">
+            All <span class="filter-count" id="count-all">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="pending">
+            Pending <span class="filter-count" id="count-pending">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="done">
+            Done <span class="filter-count" id="count-done">0</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="high">
+            High Priority <span class="filter-count" id="count-high">0</span>
+          </button>
+        </div>
+
+        <div id="items-list" class="items-list"></div>
+      </section>
+    </div>
+
+    <!-- Bottom: Saved Notes & Summaries -->
+    <section class="card notes-history">
+      <h2 class="card-title">Saved Notes & Summaries</h2>
+      <p class="card-subtitle">Previously processed notes stored in <code>organiser.db</code>.</p>
+      <div id="notes-list" class="notes-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      filter: "all",
+      samples: [],
+      isProcessing: false,
+    };
+
+    const notesInput = document.getElementById("notes-input");
+    const charCount = document.getElementById("char-count");
+    const processForm = document.getElementById("process-form");
+    const processBtn = document.getElementById("process-btn");
+    const processBtnText = document.getElementById("process-btn-text");
+    const clearBtn = document.getElementById("clear-btn");
+    const samplesBar = document.getElementById("samples-bar");
+    const errorBox = document.getElementById("error-box");
+    const summaryBox = document.getElementById("summary-box");
+    const summaryText = document.getElementById("summary-text");
+    const itemsList = document.getElementById("items-list");
+    const notesList = document.getElementById("notes-list");
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = value;
+      return div.innerHTML;
+    }
+
+    function updateCharCount() {
+      charCount.textContent = `${notesInput.value.length} chars`;
+    }
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.hidden = false;
+    }
+
+    function clearError() {
+      errorBox.hidden = true;
+      errorBox.textContent = "";
+    }
+
+    function setProcessing(loading) {
+      state.isProcessing = loading;
+      processBtn.disabled = loading;
+      if (loading) {
+        processBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Processing...</span>';
+      } else {
+        processBtn.innerHTML = '<span id="process-btn-text">Process Notes</span>';
+      }
+    }
+
+    function updateCounts(counts) {
+      document.getElementById("stat-total").textContent = counts.all;
+      document.getElementById("stat-pending").textContent = counts.pending;
+      document.getElementById("stat-done").textContent = counts.done;
+      document.getElementById("stat-high").textContent = counts.high;
+
+      document.getElementById("count-all").textContent = counts.all;
+      document.getElementById("count-pending").textContent = counts.pending;
+      document.getElementById("count-done").textContent = counts.done;
+      document.getElementById("count-high").textContent = counts.high;
+    }
+
+    function renderItems(items) {
+      if (!items.length) {
+        const emptyMessages = {
+          all: "No action items yet. Paste notes on the left or load a sample to get started.",
+          pending: "No pending action items.",
+          done: "No completed action items yet.",
+          high: "No high-priority action items.",
+        };
+        itemsList.innerHTML = `<div class="empty-state">${escapeHtml(emptyMessages[state.filter] || emptyMessages.all)}</div>`;
+        return;
+      }
+
+      itemsList.innerHTML = items.map((item) => {
+        const ownerMuted = item.owner === "Unassigned" ? " muted" : "";
+        const dateMuted = item.due_date === "No due date" ? " muted" : "";
+        return `
+          <div class="item-row ${item.done ? "done" : ""}" data-id="${item.id}">
+            <input
+              type="checkbox"
+              class="item-checkbox"
+              ${item.done ? "checked" : ""}
+              aria-label="Mark '${escapeHtml(item.task)}' as done"
+            />
+            <div class="item-body">
+              <div class="item-task">${escapeHtml(item.task)}</div>
+              <div class="item-meta">
+                <span class="badge priority-${escapeHtml(item.priority)}">${escapeHtml(item.priority)}</span>
+                <span class="meta-tag${ownerMuted}">Owner: ${escapeHtml(item.owner)}</span>
+                <span class="meta-tag${dateMuted}">Due: ${escapeHtml(item.due_date)}</span>
+                <span class="meta-tag muted">Note #${item.note_id}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-remove" aria-label="Remove action item">Remove</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderNotes(notes) {
+      if (!notes.length) {
+        notesList.innerHTML = '<div class="empty-state">No processed notes yet.</div>';
+        return;
+      }
+
+      notesList.innerHTML = notes.map((note) => {
+        const dateLabel = new Date(note.created_at).toLocaleString();
+        return `
+          <article class="note-card">
+            <div class="note-card-header">
+              <strong>Note #${note.id} (${note.item_count} tasks)</strong>
+              <span>${escapeHtml(dateLabel)}</span>
+            </div>
+            <p class="note-card-summary">${escapeHtml(note.summary)}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadSamples() {
+      try {
+        const res = await fetch("/api/samples");
+        const data = await res.json();
+        state.samples = data.samples || [];
+        state.samples.forEach((sample) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-sample";
+          btn.textContent = sample.label;
+          btn.addEventListener("click", () => {
+            notesInput.value = sample.content;
+            updateCharCount();
+            clearError();
+            notesInput.focus();
+          });
+          samplesBar.appendChild(btn);
+        });
+      } catch (err) {
+        console.error("Failed to load samples:", err);
+      }
+    }
+
+    async function refreshItems() {
+      const res = await fetch(`/api/items?filter=${encodeURIComponent(state.filter)}`);
+      const data = await res.json();
+      updateCounts(data.counts);
+      renderItems(data.items);
+    }
+
+    async function refreshNotes() {
+      const res = await fetch("/api/notes");
+      const data = await res.json();
+      renderNotes(data.notes);
+    }
+
+    processForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (state.isProcessing) return;
+
+      const rawNotes = notesInput.value.trim();
+      if (!rawNotes) {
+        showError("Please paste some notes or load a sample first.");
+        return;
+      }
+
+      clearError();
+      setProcessing(true);
+
+      try {
+        const res = await fetch("/api/process", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notes: rawNotes }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || "Failed to process notes.");
+          return;
+        }
+
+        summaryText.textContent = `${data.note.summary} (${data.action_items.length} action items extracted)`;
+        summaryBox.hidden = false;
+        await Promise.all([refreshItems(), refreshNotes()]);
+      } catch (err) {
+        showError("Network error while communicating with the server.");
+      } finally {
+        setProcessing(false);
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      notesInput.value = "";
+      updateCharCount();
+      clearError();
+      notesInput.focus();
+    });
+
+    notesInput.addEventListener("input", updateCharCount);
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        await refreshItems();
+      });
+    });
+
+    itemsList.addEventListener("change", async (event) => {
+      if (!event.target.classList.contains("item-checkbox")) return;
+      const row = event.target.closest(".item-row");
+      const itemId = row.dataset.id;
+      const done = event.target.checked;
+
+      try {
+        const res = await fetch(`/api/items/${itemId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ done }),
+        });
+        if (res.ok) {
+          await refreshItems();
+        }
+      } catch (err) {
+        showError("Could not update action item status.");
+      }
+    });
+
+    itemsList.addEventListener("click", async (event) => {
+      if (!event.target.classList.contains("btn-remove")) return;
+      const row = event.target.closest(".item-row");
+      const itemId = row.dataset.id;
+
+      try {
+        const res = await fetch(`/api/items/${itemId}`, { method: "DELETE" });
+        if (res.ok) {
+          await Promise.all([refreshItems(), refreshNotes()]);
+        }
+      } catch (err) {
+        showError("Could not remove action item.");
+      }
+    });
+
+    // Initial load
+    updateCharCount();
+    loadSamples();
+    refreshItems();
+    refreshNotes();
+  </script>
+</body>
+</html>
